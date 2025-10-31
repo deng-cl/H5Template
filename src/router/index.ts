@@ -1,15 +1,12 @@
-import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '@/views/home/index.vue'
+import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-router'
+import { module1Routes } from './modules/tm1'
+import { module2Routes } from './modules/tm2'
+
+const routes: RouteRecordRaw[] = [...module1Routes, ...module2Routes]
 
 const router = createRouter({
-    history: createWebHistory(import.meta.env.BASE_URL),
-    routes: [
-        {
-            path: '/',
-            name: 'home',
-            component: HomeView,
-        },
-    ],
+    history: createWebHashHistory(import.meta.env.BASE_URL),
+    routes: routes,
 })
 
 export default router

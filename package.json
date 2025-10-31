@@ -5,7 +5,7 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build:dev": "run-p type-check & vite build --mode development",
+        "build": "run-p type-check & vite build --mode development",
         "build:test": "run-p type-check & vite build --mode test",
         "build:pre": "run-p type-check & vite build --mode pre",
         "build:prd": "run-p type-check & vite build --mode production",

@@ -52,18 +52,49 @@ export default defineConfig(async ({ command, mode }) => {
         // -- build config
         build: {
             // https://cn.vitejs.dev/guide/build.html#browser-compatibility
-            target: 'es2015',
+            target: 'es2019',
             sourcemap: false,
             // chunkSizeWarningLimit: 4000,
             rollupOptions: {
                 input: {
                     index: resolvePathInCurrentFilePosition('./index.html'),
                 },
+
                 // 静态资源分类打包
                 output: {
                     chunkFileNames: 'static/js/[name]-[hash].js',
                     entryFileNames: 'static/js/[name]-[hash].js',
                     assetFileNames: 'static/[ext]/[name]-[hash].[ext]',
+
+                    // ------------------------------------------------ manual chunk split
+                    manualChunks(id) {
+                        // 第三方依赖拆分
+                        if (id.includes('node_modules')) {
+                            if (id.match(/vue|vue-router|pinia|pinia-plugin-persistedstate|vue-i18n/))
+                                return 'vue-vendor'
+                            if (id.match(/crypto-js|jsencrypt/)) return 'cryptos'
+                            if (id.includes('qs')) return 'qs'
+                            if (id.includes('dayjs')) return 'dayjs'
+                            if (id.includes('vant')) return 'vant'
+                            if (id.includes('axios')) return 'axios'
+                            return 'vendor'
+                        }
+
+                        // 子应用页面(vue)和静态资源(assets)按模块拆分
+                        if (id.includes('/views/module-1/') || id.includes('/assets/module-1/')) {
+                            return 'chunk-module-1'
+                        }
+                        if (id.includes('/views/module-2/') || id.includes('/assets/module-2/')) {
+                            return 'chunk-module-2'
+                        }
+
+                        //  图标资源单独打包
+                        if (id.includes('/assets/icon/')) return 'chunk-icons'
+                        // 公共资源打包
+                        if (id.includes('/assets/common/')) return 'chunk-common'
+                        // 公共组件单独打包
+                        if (id.includes('/components/')) return 'chunk-components'
+                    },
                 },
             },
         },
